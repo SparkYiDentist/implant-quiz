@@ -156,6 +156,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // persistence across reload
   await page.reload();
   await sleep(300);
+  if (await page.isVisible("#entry-mask")) await page.click("#entry-later");
   ok("persist stats", parseInt(await page.textContent("#st-done")) >= 3);
 
   // fav mode with empty-scope guard & toast

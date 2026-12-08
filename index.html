@@ -169,7 +169,7 @@ button{font:inherit; color:inherit; background:none; border:none; cursor:pointer
 /* ---------- answer card ---------- */
 #screen-card{background:var(--paper)}
 .card-grid{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:14px 12px;
-  padding:18px 16px calc(96px + env(safe-area-inset-bottom));align-content:start;overflow:auto}
+  padding:8px 16px calc(96px + env(safe-area-inset-bottom));align-content:start;overflow:auto}
 .card-cell{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
   font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;
   background:#f0f1ee;color:#4a4f4c;border:none;padding:0}
@@ -481,17 +481,7 @@ function show(screen){
 }
 
 /* ---------------- miniapp entry ---------------- */
-const LS_ENTRY = "implantQuiz.entry";
 const IN_WX = /MicroMessenger/i.test(navigator.userAgent);
-function entryChoice(){
-  try{
-    const d = JSON.parse(localStorage.getItem(LS_ENTRY)||"null");
-    return d && d.mode ? d : null;
-  }catch(e){ return null; }
-}
-function setEntryChoice(mode){
-  try{ localStorage.setItem(LS_ENTRY, JSON.stringify({mode, ts:Date.now()})); }catch(e){}
-}
 function openEntry(showMini){
   $("#entry-card").classList.toggle("hidden", !!showMini);
   $("#mini-card").classList.toggle("hidden", !showMini);
@@ -869,12 +859,12 @@ function bind(){
     $("#q-fav").classList.toggle("on", store.favs.includes(q.id));
     toast(store.favs.includes(q.id) ? "已收藏" : "已取消收藏");
   });
-  $("#entry-mini").addEventListener("click", ()=>{ setEntryChoice("mini"); openEntry(true); });
-  $("#entry-web").addEventListener("click", ()=>{ setEntryChoice("web"); closeEntry(); });
-  $("#entry-later").addEventListener("click", ()=>{ setEntryChoice("web"); closeEntry(); });
+  $("#entry-mini").addEventListener("click", ()=>openEntry(true));
+  $("#entry-web").addEventListener("click", closeEntry);
+  $("#entry-later").addEventListener("click", closeEntry);
   $("#entry-close").addEventListener("click", closeEntry);
   $("#mini-x").addEventListener("click", closeEntry);
-  $("#open-miniapp").addEventListener("click", ()=>{ setEntryChoice("mini"); openEntry(true); });
+  $("#open-miniapp").addEventListener("click", ()=>openEntry(true));
   $("#mini-open").addEventListener("click", openMini);
   $("#mini-copy").addEventListener("click", copyMiniName);
   $("#mini-token").addEventListener("click", ()=>{
@@ -910,7 +900,7 @@ try{
       deepOpened = true;
     }
   }
-  if(!entryChoice() && !deepOpened) openEntry(false);
+  if(!deepOpened) openEntry(false);
 }catch(e){
   document.body.insertAdjacentHTML("beforeend",
     '<pre style="position:fixed;left:0;right:0;bottom:0;margin:0;padding:12px;background:#fef2f2;color:#b91c1c;font-size:12px;z-index:999">启动失败: '+String(e && e.message || e)+'</pre>');
