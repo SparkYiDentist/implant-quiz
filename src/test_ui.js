@@ -166,7 +166,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await page.click("#btn-quiz-back");
   await sleep(100);
 
-  // next blocked until answered
+  // next allowed even when unanswered
   await page.click('#scope-chips .chip[data-scope="all"]');
   await page.click('.mode[data-mode="seq"]');
   await sleep(200);
@@ -175,8 +175,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const beforeIdx = await page.evaluate("ses.idx");
   await page.click("#btn-next");
   await sleep(250);
-  ok("next blocked when unanswered", (await page.evaluate("ses.idx")) === beforeIdx);
-  ok("block toast shown", await page.evaluate("document.getElementById('toast').classList.contains('show')"));
+  ok("next allowed when unanswered", (await page.evaluate("ses.idx")) === beforeIdx + 1);
 
   // overview sheet: grid, jump
   await page.click("#btn-overview");
@@ -191,6 +190,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await page.click("#q-share");
   await sleep(350);
   ok("share toast", (await page.textContent("#toast")).includes("复制"));
+
+  // deep link opens the shared question
+  await page.goto(FILE + "?q=E4-036");
+  await sleep(400);
+  ok("deep link opens quiz", await page.isVisible("#screen-quiz"));
+  ok("deep link at question", (await page.textContent("#q-stem")).includes("患者男，30岁"));
+  ok("deep link unanswered", await page.evaluate("!submitted"));
 
   await browser.close();
   console.log(log.join("\n"));

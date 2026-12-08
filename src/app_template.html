@@ -748,11 +748,12 @@ function closeOverview(){ $("#ov-mask").classList.add("hidden"); }
 function shareCurrent(){
   const q = byId[ses.pool[ses.idx]];
   const appName = (document.title || "口腔种植学").replace(/\s+/g, "");
-  const lines = ["【"+appName+"】"+(q.type||"A1")+"型题 · 本组第"+(ses.idx+1)+"题", "", q.stem, ""];
+  const onWeb = /^https?:/.test(location.protocol);
+  const url = onWeb ? location.origin + location.pathname + "?q=" + encodeURIComponent(q.id) : "";
+  const lines = ["【"+appName+"】"+(q.type||"A1")+"型题 · 这道题你会吗", "", q.stem, ""];
   q.options.forEach(o=>lines.push(o.k+". "+o.t));
-  lines.push("", "答案：" + q.answer.split("").join(" "));
-  if(q.explanation) lines.push("解析：" + q.explanation);
-  if(/^https?:/.test(location.protocol)) lines.push("", "在线刷题：" + location.href.split("#")[0]);
+  if(url) lines.push("", "点开直接做这道题：" + url);
+  if(MINIAPP.token) lines.push("", "微信小程序继续刷：" + MINIAPP.token);
   const text = lines.join("\n");
   const copy = ()=>{
     const fallback = ()=>{
@@ -769,17 +770,14 @@ function shareCurrent(){
   };
   const coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
   if(navigator.share && coarse){
-    navigator.share({title:appName, text}).catch(err=>{
+    const payload = {title:appName + " · 这道题你会吗", text};
+    if(url) payload.url = url;
+    navigator.share(payload).catch(err=>{
       if(!err || err.name!=="AbortError") copy();
     });
   } else copy();
 }
 function goNext(){
-  const q = byId[ses.pool[ses.idx]];
-  if(ses.mode!=="study" && !submitted){
-    toast(isMulti(q) && picked.length ? "请先提交答案" : "请先选择答案，再进入下一题");
-    return;
-  }
   if(ses.idx>=ses.pool.length-1){
     if(ses.mode==="study"){ toast("已过完本组题目"); show("home"); renderHome(); return; }
     finishSession(); return;
@@ -877,7 +875,19 @@ try{
   renderHome();
   renderMini();
   show("home");
-  if(!entryChoice()) openEntry(false);
+  let deepOpened = false;
+  const sharedId = new URLSearchParams(location.search).get("q");
+  if(sharedId && byId[sharedId]){
+    const pool = scopePool("all");
+    const i = pool.indexOf(sharedId);
+    if(i>=0){
+      ses = { mode:"seq", scope:"all", pool, idx:i };
+      store.session = { mode:"seq", scope:"all", pool, idx:i };
+      save(); show("quiz"); renderQuestion();
+      deepOpened = true;
+    }
+  }
+  if(!entryChoice() && !deepOpened) openEntry(false);
 }catch(e){
   document.body.insertAdjacentHTML("beforeend",
     '<pre style="position:fixed;left:0;right:0;bottom:0;margin:0;padding:12px;background:#fef2f2;color:#b91c1c;font-size:12px;z-index:999">启动失败: '+String(e && e.message || e)+'</pre>');
