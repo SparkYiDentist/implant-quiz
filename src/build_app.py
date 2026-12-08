@@ -75,7 +75,8 @@ def main():
     if os.path.exists(EXTRA):
         extra = json.load(open(EXTRA, encoding="utf-8"))
         for q in questions:
-            if not q["explanation"] and q["id"] in extra:
+            # extra holds the curated wording; it also replaces answer-key stubs
+            if q["id"] in extra:
                 q["explanation"] = extra[q["id"]]
 
     good = []
@@ -88,6 +89,9 @@ def main():
             print("dup", q["id"])
             continue
         seen.add(q["id"])
+        expl = (q.get("explanation") or "").strip()
+        if expl and expl[-1] not in "。！？…":
+            expl += "。"
         good.append(
             {
                 "id": q["id"],
@@ -97,7 +101,7 @@ def main():
                 "stem": q["stem"],
                 "options": q["options"],
                 "answer": q["answer"],
-                "explanation": q["explanation"],
+                "explanation": expl,
             }
         )
     good.sort(key=lambda q: (q["exam"], q["qno"]))
