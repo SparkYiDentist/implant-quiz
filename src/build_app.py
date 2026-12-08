@@ -107,7 +107,7 @@ def main():
     if os.path.exists(ENTRY_CFG):
         try:
             raw_entry = json.load(open(ENTRY_CFG, encoding="utf-8"))
-            entry = {k: raw_entry[k] for k in ("url", "qr", "name", "path") if raw_entry.get(k)}
+            entry = {k: raw_entry[k] for k in ("url", "qr", "name", "path", "token") if raw_entry.get(k)}
         except (ValueError, OSError) as exc:
             print("miniapp-entry.json ignored:", exc)
     html = open(TPL, encoding="utf-8").read()

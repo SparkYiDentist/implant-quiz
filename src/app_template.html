@@ -233,6 +233,9 @@ button{font:inherit; color:inherit; background:none; border:none; cursor:pointer
 .mini-qr{width:190px;height:190px;border-radius:14px;border:1px solid var(--line);background:#fff;object-fit:contain}
 .mini-actions{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:4px}
 .mini-note{font-size:11.5px;color:var(--ink-3);line-height:1.6}
+.mini-token{display:block;width:100%;box-sizing:border-box;padding:10px 12px;border:1px dashed #cfe0dc;
+  border-radius:10px;background:var(--teal-ghost);color:var(--teal-deep);font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:11.5px;line-height:1.6;word-break:break-all;text-align:left;user-select:all;-webkit-user-select:all}
 .miniapp-link{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:12px;
   border:1.5px dashed #cfe0dc;border-radius:14px;background:var(--card);font-size:13.5px;color:var(--teal-deep);font-weight:600}
 .miniapp-link:active{transform:scale(.99)}
@@ -300,7 +303,7 @@ button{font:inherit; color:inherit; background:none; border:none; cursor:pointer
           <span class="n" id="n-study"></span><span class="arrow">›</span>
         </button>
       </div>
-      <button class="miniapp-link" id="open-miniapp">微信小程序版 · WordMatch <span>›</span></button>
+      <button class="miniapp-link" id="open-miniapp">微信小程序版 · P英语 <span>›</span></button>
       <div class="footnote">进度自动保存在本机浏览器 · 无需联网</div>
     </div>
   </section>
@@ -374,7 +377,7 @@ button{font:inherit; color:inherit; background:none; border:none; cursor:pointer
       <div class="entry-opts">
         <button class="entry-opt entry-opt--mini" id="entry-mini">
           <span class="entry-opt__ic">微</span>
-          <span class="entry-opt__tx"><b>去微信小程序继续</b><span>WordMatch · 口腔种植题库</span></span>
+          <span class="entry-opt__tx"><b>去微信小程序继续</b><span>P英语 · 口腔种植题库</span></span>
           <span class="entry-opt__go">›</span>
         </button>
         <button class="entry-opt entry-opt--web" id="entry-web">
@@ -388,17 +391,18 @@ button{font:inherit; color:inherit; background:none; border:none; cursor:pointer
 
     <div class="entry-card hidden" id="mini-card">
       <button class="entry-x" id="mini-x" aria-label="关闭">✕</button>
-      <div class="entry-kicker">WEAPP · WORDMATCH</div>
+      <div class="entry-kicker">WEAPP · P英语</div>
       <h2>口腔种植题库</h2>
       <div class="mini-block">
-        <span class="mini-badge">WordMatch</span>
-        <p id="mini-tip">手机上打开微信，搜索小程序「WordMatch」，首页进入「口腔种植题库」，600 题和解析与网页版一致。</p>
-        <img class="mini-qr hidden" id="mini-qr" alt="WordMatch 小程序码">
+        <span class="mini-badge">P英语</span>
+        <p id="mini-tip">手机上打开微信，搜索小程序「P英语」，首页进入「口腔种植题库」，600 题和解析与网页版一致。</p>
+        <code class="mini-token hidden" id="mini-token"></code>
+        <img class="mini-qr hidden" id="mini-qr" alt="P英语 小程序码">
         <div class="mini-actions">
           <button class="btn-submit hidden" id="mini-open">直接打开小程序</button>
           <button class="btn-big" id="mini-copy">复制小程序名称</button>
         </div>
-        <p class="mini-note">微信内可直接在小程序首页「学习足迹」下方进入题库；已答进度保存在小程序本机。</p>
+        <p class="mini-note" id="mini-note">微信内可直接在小程序首页「学习足迹」下方进入题库；已答进度保存在小程序本机。</p>
       </div>
     </div>
   </div>
@@ -499,26 +503,47 @@ function renderMini(){
     $("#mini-qr").src = MINIAPP.qr;
     $("#mini-qr").classList.remove("hidden");
   }
-  if(MINIAPP.url) $("#mini-open").classList.remove("hidden");
+  if(MINIAPP.token){
+    $("#mini-token").textContent = MINIAPP.token;
+    $("#mini-token").classList.remove("hidden");
+  }
+  if(MINIAPP.url){
+    $("#mini-open").textContent = "直接打开小程序";
+    $("#mini-open").classList.remove("hidden");
+  } else if(MINIAPP.token){
+    $("#mini-open").textContent = "复制小程序链接";
+    $("#mini-open").classList.remove("hidden");
+    $("#mini-note").textContent = "这个链接只在微信内有效：复制后粘贴到任意微信聊天（如文件传输助手），点一下即可打开。";
+  }
 }
 function openMini(){
-  if(!MINIAPP.url){ toast("先复制名称，去微信搜索 WordMatch"); return; }
-  if(/^weixin:\/\//i.test(MINIAPP.url)) location.href = MINIAPP.url;
-  else window.open(MINIAPP.url, "_blank");
+  if(MINIAPP.url){
+    if(/^weixin:\/\//i.test(MINIAPP.url)) location.href = MINIAPP.url;
+    else window.open(MINIAPP.url, "_blank");
+    return;
+  }
+  if(MINIAPP.token){
+    copyText(MINIAPP.token, "链接已复制，粘贴到微信聊天里点开", "复制失败，请长按上方链接手动复制");
+    return;
+  }
+  toast("先复制名称，去微信搜索 P英语");
 }
-function copyMiniName(){
-  const name = "WordMatch";
-  const done = ()=>toast("已复制，去微信搜索 WordMatch");
+function copyText(text, okMsg, failMsg){
+  const done = ()=>toast(okMsg);
   const fallback = ()=>{
     const ta = document.createElement("textarea");
-    ta.value = name; ta.style.position = "fixed"; ta.style.opacity = "0";
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
     document.body.appendChild(ta); ta.select();
-    try{ document.execCommand("copy"); done(); }catch(e){ toast("请手动搜索 WordMatch"); }
+    try{ document.execCommand("copy"); done(); }catch(e){ toast(failMsg); }
     ta.remove();
   };
   if(navigator.clipboard && window.isSecureContext){
-    navigator.clipboard.writeText(name).then(done).catch(fallback);
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
   } else fallback();
+}
+function copyMiniName(){
+  const name = MINIAPP.name || "P英语";
+  copyText(name, "已复制，去微信搜索 " + name, "复制失败，请手动搜索 " + name);
 }
 
 /* ---------------- home ---------------- */
@@ -831,6 +856,9 @@ function bind(){
   $("#open-miniapp").addEventListener("click", ()=>{ setEntryChoice("mini"); openEntry(true); });
   $("#mini-open").addEventListener("click", openMini);
   $("#mini-copy").addEventListener("click", copyMiniName);
+  $("#mini-token").addEventListener("click", ()=>{
+    if(MINIAPP.token) copyText(MINIAPP.token, "链接已复制，粘贴到微信聊天里点开", "复制失败，请长按链接手动复制");
+  });
   $("#entry-mask").addEventListener("click", (e)=>{ if(e.target===$("#entry-mask")) closeEntry(); });
   document.addEventListener("keydown", (e)=>{
     if($("#screen-quiz").classList.contains("hidden")) return;
