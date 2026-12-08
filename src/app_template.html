@@ -97,13 +97,13 @@ button{font:inherit; color:inherit; background:none; border:none; cursor:pointer
 .badge.a1,.badge.a2,.badge.a3,.badge.a4,.badge.b1{background:var(--teal-ghost);color:var(--teal-deep);border:1px solid #d6f3ee}
 .badge.x{background:var(--gold-bg);color:var(--gold);border:1px solid #fde68a}
 .badge.multi{background:var(--gold-bg);color:var(--gold);border:1px solid #fde68a}
-.qmeta .fav{margin-left:auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
-  font-size:19px;color:#c3ccc9;transition:.15s}
-.qmeta .fav.on{color:#f59e0b}
-.qmeta .fav:active{background:var(--paper)}
-.qmeta .share{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
-  font-size:16px;color:var(--ink-2);transition:.15s}
+.qmeta .share{margin-left:auto;padding:5px 12px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);font-size:12.5px;color:var(--ink-2);transition:.15s}
 .qmeta .share:active{background:var(--paper)}
+.qmeta .fav{padding:5px 12px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);font-size:12.5px;color:var(--ink-2);transition:.15s}
+.qmeta .fav.on{border-color:#fde68a;background:var(--gold-bg);color:var(--gold);font-weight:600}
+.qmeta .fav:active{background:var(--paper)}
 .topwrap .bar .ov{padding:4px 10px;border-radius:9px;font-size:12.5px;font-weight:600;
   color:var(--teal-deep);background:var(--teal-ghost);border:1px solid #d6f3ee;flex:none}
 .topwrap .bar .ov:active{transform:scale(.96)}
@@ -224,7 +224,9 @@ button{font:inherit; color:inherit; background:none; border:none; cursor:pointer
   color:var(--teal-deep);font-size:11.5px;font-weight:700;letter-spacing:.08em}
 .mini-block h3{font-size:18px;font-weight:700}
 .mini-block p{font-size:12.8px;color:var(--ink-2);line-height:1.7}
-.mini-qr{width:190px;height:190px;border-radius:14px;border:1px solid var(--line);background:#fff;object-fit:contain}
+.mini-qr{width:190px;height:190px;border-radius:14px;border:1px solid var(--line);background:#fff;object-fit:contain;
+  -webkit-touch-callout:default;touch-action:auto}
+.mini-qr-hint{font-size:12.5px;font-weight:600;color:var(--teal-deep);letter-spacing:.02em}
 .mini-actions{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:4px}
 .mini-note{font-size:11.5px;color:var(--ink-3);line-height:1.6}
 .mini-token{display:block;width:100%;box-sizing:border-box;padding:10px 12px;border:1px dashed #cfe0dc;
@@ -317,8 +319,8 @@ button{font:inherit; color:inherit; background:none; border:none; cursor:pointer
       <div class="qmeta">
         <span class="badge a1" id="q-type">A1型题</span>
         <span class="badge multi hidden" id="q-multi">多选题</span>
-        <button class="fav" id="q-fav" aria-label="收藏">☆</button>
-        <button class="share" id="q-share" aria-label="分享本题">↗</button>
+        <button class="share" id="q-share" aria-label="分享本题">分享</button>
+        <button class="fav" id="q-fav" aria-label="收藏">收藏</button>
       </div>
       <div class="stem" id="q-stem"></div>
       <div class="opts" id="q-opts"></div>
@@ -392,6 +394,7 @@ button{font:inherit; color:inherit; background:none; border:none; cursor:pointer
         <p id="mini-tip">手机上打开微信，搜索小程序「P英语」，首页进入「口腔种植题库」，600 题和解析与网页版一致。</p>
         <code class="mini-token hidden" id="mini-token"></code>
         <img class="mini-qr hidden" id="mini-qr" alt="P英语 小程序码">
+        <p class="mini-qr-hint hidden" id="mini-qr-hint">长按识别 · 进入 P英语</p>
         <div class="mini-actions">
           <button class="btn-submit hidden" id="mini-open">直接打开小程序</button>
           <button class="btn-big" id="mini-copy">复制小程序名称</button>
@@ -479,6 +482,7 @@ function show(screen){
 
 /* ---------------- miniapp entry ---------------- */
 const LS_ENTRY = "implantQuiz.entry";
+const IN_WX = /MicroMessenger/i.test(navigator.userAgent);
 function entryChoice(){
   try{
     const d = JSON.parse(localStorage.getItem(LS_ENTRY)||"null");
@@ -495,21 +499,35 @@ function openEntry(showMini){
 }
 function closeEntry(){ $("#entry-mask").classList.add("hidden"); }
 function renderMini(){
-  if(MINIAPP.qr){
-    $("#mini-qr").src = MINIAPP.qr;
+  const qr = MINIAPP.qr, tk = MINIAPP.token;
+  const name = MINIAPP.name || "P英语";
+  if(qr){
+    $("#mini-qr").src = qr;
     $("#mini-qr").classList.remove("hidden");
+    $("#mini-qr-hint").classList.remove("hidden");
   }
-  if(MINIAPP.token){
-    $("#mini-token").textContent = MINIAPP.token;
+  if(IN_WX && qr){
+    $("#mini-tip").textContent = "在微信里长按下方小程序码，识别后直接进入「口腔种植题库」，600 题与解析都和网页版一致。";
+    $("#mini-note").textContent = "长按图片，选「识别图中二维码」即可进入；识别不到时，回微信首页搜索「" + name + "」。";
+    $("#mini-qr-hint").textContent = "长按识别 · 进入「口腔种植题库」";
+    const sub = $("#entry-mini .entry-opt__tx span");
+    if(sub) sub.textContent = name + " · 微信内长按识别小程序码直接进入";
+  } else if(qr){
+    $("#mini-tip").textContent = "在微信里打开本页后长按小程序码识别，或用微信「扫一扫」进入「口腔种植题库」。";
+    if(!tk && !MINIAPP.url) $("#mini-note").textContent = "长按图片识别即可进入 " + name + "。";
+  } else if(tk){
+    $("#mini-note").textContent = "这个链接只在微信内有效：复制后粘贴到任意微信聊天（如文件传输助手），点一下即可打开。";
+  }
+  if(tk && !(IN_WX && qr)){
+    $("#mini-token").textContent = tk;
     $("#mini-token").classList.remove("hidden");
   }
   if(MINIAPP.url){
     $("#mini-open").textContent = "直接打开小程序";
     $("#mini-open").classList.remove("hidden");
-  } else if(MINIAPP.token){
+  } else if(tk && !(IN_WX && qr)){
     $("#mini-open").textContent = "复制小程序链接";
     $("#mini-open").classList.remove("hidden");
-    $("#mini-note").textContent = "这个链接只在微信内有效：复制后粘贴到任意微信聊天（如文件传输助手），点一下即可打开。";
   }
 }
 function openMini(){
@@ -518,6 +536,7 @@ function openMini(){
     else window.open(MINIAPP.url, "_blank");
     return;
   }
+  if(IN_WX && MINIAPP.qr){ toast("长按上方小程序码即可进入"); return; }
   if(MINIAPP.token){
     copyText(MINIAPP.token, "链接已复制，粘贴到微信聊天里点开", "复制失败，请长按上方链接手动复制");
     return;
@@ -607,7 +626,7 @@ function renderQuestion(){
   $("#q-type").className = "badge " + ((q.type||"A1").toLowerCase());
   $("#q-multi").classList.toggle("hidden", !isMulti(q));
   $("#q-stem").innerHTML = '<span class="qno">'+q.qno+'.</span>' + escapeHtml(q.stem);
-  $("#q-fav").textContent = store.favs.includes(q.id) ? "★" : "☆";
+  $("#q-fav").textContent = store.favs.includes(q.id) ? "已收藏" : "收藏";
   $("#q-fav").classList.toggle("on", store.favs.includes(q.id));
 
   const rec = store.records[q.id];
@@ -842,7 +861,7 @@ function bind(){
     if(store.favs.includes(q.id)) store.favs = store.favs.filter(x=>x!==q.id);
     else store.favs.push(q.id);
     save();
-    $("#q-fav").textContent = store.favs.includes(q.id) ? "★" : "☆";
+    $("#q-fav").textContent = store.favs.includes(q.id) ? "已收藏" : "收藏";
     $("#q-fav").classList.toggle("on", store.favs.includes(q.id));
     toast(store.favs.includes(q.id) ? "已收藏" : "已取消收藏");
   });
