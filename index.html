@@ -166,31 +166,25 @@ button{font:inherit; color:inherit; background:none; border:none; cursor:pointer
 .btn-big{padding:14px;border-radius:14px;font-size:15.5px;font-weight:600;border:1.5px solid var(--line);background:var(--card)}
 .btn-big.solid{background:var(--teal);border-color:var(--teal);color:#fff}
 
-/* ---------- overview sheet ---------- */
-.ov-mask{position:fixed;inset:0;z-index:75;background:rgba(28,36,35,.44);backdrop-filter:blur(4px);
-  display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .18s ease}
-.ov-sheet{width:100%;max-width:640px;max-height:74vh;background:var(--card);border-radius:20px 20px 0 0;
-  display:flex;flex-direction:column;animation:rise .22s ease;
-  padding-bottom:calc(12px + env(safe-area-inset-bottom))}
-.ov-head{display:flex;align-items:center;gap:10px;padding:14px 18px 8px}
-.ov-head b{font-size:16px;font-weight:700}
-.ov-head span{font-size:12.5px;color:var(--ink-3)}
-.ov-x{margin-left:auto;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
-  color:var(--ink-2);font-size:14px}
-.ov-x:active{background:var(--paper)}
-.ov-legend{display:flex;gap:14px;align-items:center;padding:0 18px 10px;font-size:12px;color:var(--ink-3)}
-.ov-legend .c{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.ov-legend .c.g{background:var(--green)}
-.ov-legend .c.r{background:var(--red)}
-.ov-legend .c.n{background:#d8dedb}
-.ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:9px;
-  padding:2px 18px 16px;overflow:auto}
-.ov-cell{aspect-ratio:1;border-radius:11px;border:1.5px solid var(--line);display:grid;place-items:center;
-  font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;background:var(--card);color:var(--ink-2)}
-.ov-cell:active{transform:scale(.95)}
-.ov-cell.ok{background:#dcfce7;border-color:var(--green-line);color:var(--green)}
-.ov-cell.bad{background:#fee2e2;border-color:var(--red-line);color:var(--red)}
-.ov-cell.cur{outline:2px solid var(--teal);outline-offset:1px}
+/* ---------- answer card ---------- */
+#screen-card{background:var(--paper)}
+.card-grid{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:14px 12px;
+  padding:18px 16px calc(96px + env(safe-area-inset-bottom));align-content:start;overflow:auto}
+.card-cell{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;
+  background:#f0f1ee;color:#4a4f4c;border:none;padding:0}
+.card-cell.ok{background:#5bb85b;color:#fff}
+.card-cell.bad{background:#ef5350;color:#fff}
+.card-cell.cur{outline:3px solid var(--teal);outline-offset:2px}
+.card-cell:active{transform:scale(.94)}
+.card-foot{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.95);
+  backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  padding:14px 18px calc(14px + env(safe-area-inset-bottom));
+  font-size:12.5px;color:var(--ink-2);text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.card-foot b{font-weight:700}
+.card-foot b.ok{color:var(--green)}
+.card-foot b.bad{color:var(--red)}
+.card-foot b.rate{color:var(--teal-deep)}
 
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);
   background:rgba(28,36,35,.92);color:#fff;font-size:13.5px;padding:9px 18px;border-radius:999px;
@@ -314,7 +308,7 @@ button{font:inherit; color:inherit; background:none; border:none; cursor:pointer
       <div class="bar">
         <button class="back" id="btn-quiz-back" aria-label="返回">‹</button>
         <span class="title" id="quiz-title">顺序练习</span>
-        <button class="ov" id="btn-overview">题号</button>
+        <button class="ov" id="btn-overview">答题卡</button>
         <span class="counter" id="quiz-counter"></span>
       </div>
       <div class="pbar"><i id="quiz-progress"></i></div>
@@ -407,16 +401,18 @@ button{font:inherit; color:inherit; background:none; border:none; cursor:pointer
     </div>
   </div>
 
-  <div class="ov-mask hidden" id="ov-mask" role="dialog" aria-modal="true" aria-label="题目预览">
-    <div class="ov-sheet">
-      <div class="ov-head">
-        <b>题目预览</b><span id="ov-stat"></span>
-        <button class="ov-x" id="ov-close" aria-label="关闭">✕</button>
+  <!-- ============ ANSWER CARD ============ -->
+  <section id="screen-card" class="hidden" style="display:flex;flex-direction:column;flex:1">
+    <div class="topwrap">
+      <div class="bar">
+        <button class="back" id="btn-card-back" aria-label="返回">‹</button>
+        <span class="title">答题卡</span>
+        <span class="counter" id="card-sub"></span>
       </div>
-      <div class="ov-legend"><span><i class="c g"></i>正确</span><span><i class="c r"></i>错误</span><span><i class="c n"></i>未做</span></div>
-      <div class="ov-grid" id="ov-grid"></div>
     </div>
-  </div>
+    <div class="card-grid" id="card-grid"></div>
+    <div class="card-foot" id="card-foot"></div>
+  </section>
 
   <div class="toast" id="toast"></div>
 </div>
@@ -473,7 +469,7 @@ function toast(msg){
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),1600);
 }
 function show(screen){
-  ["home","quiz","result"].forEach(s=>{
+  ["home","quiz","result","card"].forEach(s=>{
     const el=$("#screen-"+s);
     if(s===screen){ el.classList.remove("hidden"); el.style.display="flex"; }
     else { el.classList.add("hidden"); el.style.display="none"; }
@@ -724,26 +720,31 @@ function goPrev(){
   renderQuestion();
 }
 
-function openOverview(){
-  const g = $("#ov-grid"); g.innerHTML = "";
+function openCard(){
+  const g = $("#card-grid"); g.innerHTML = "";
   let ok=0, bad=0;
   ses.pool.forEach((id,i)=>{
     const r = store.records[id];
     const b = document.createElement("button");
-    b.className = "ov-cell" + (r ? (r.ok?" ok":" bad") : "") + (i===ses.idx ? " cur" : "");
+    b.className = "card-cell" + (r ? (r.ok?" ok":" bad") : "") + (i===ses.idx ? " cur" : "");
     b.textContent = i+1;
     if(r){ r.ok ? ok++ : bad++; }
     b.addEventListener("click", ()=>{
       ses.idx = i;
       store.session&&(store.session.idx=i); save();
-      closeOverview(); renderQuestion();
+      show("quiz"); renderQuestion();
     });
     g.appendChild(b);
   });
-  $("#ov-stat").textContent = "已答 " + (ok+bad) + " / " + ses.pool.length + (bad ? (" · 错 " + bad) : "");
-  $("#ov-mask").classList.remove("hidden");
+  const n = ses.pool.length, answered = ok+bad;
+  const rate = answered ? Math.round(ok/answered*1000)/10 : null;
+  $("#card-sub").textContent = MODE_NAME[ses.mode] + " · 已答 " + answered + "/" + n;
+  $("#card-foot").innerHTML = "共 " + n + " 题 · 对 <b class=\"ok\">"+ok+"</b> · 错 <b class=\"bad\">"+bad+
+    "</b> · 未做 "+(n-answered)+" · 正确率 <b class=\"rate\">"+(rate==null?"–":rate+"%")+"</b>";
+  show("card");
+  const cur = g.querySelector(".card-cell.cur");
+  if(cur) requestAnimationFrame(()=>cur.scrollIntoView({block:"center"}));
 }
-function closeOverview(){ $("#ov-mask").classList.add("hidden"); }
 
 function shareCurrent(){
   const q = byId[ses.pool[ses.idx]];
@@ -823,9 +824,8 @@ function bind(){
   $("#btn-result-back").addEventListener("click", ()=>{ show("home"); renderHome(); });
   $("#btn-prev").addEventListener("click", goPrev);
   $("#btn-next").addEventListener("click", goNext);
-  $("#btn-overview").addEventListener("click", openOverview);
-  $("#ov-close").addEventListener("click", closeOverview);
-  $("#ov-mask").addEventListener("click", e=>{ if(e.target===$("#ov-mask")) closeOverview(); });
+  $("#btn-overview").addEventListener("click", openCard);
+  $("#btn-card-back").addEventListener("click", ()=>{ show("quiz"); });
   $("#q-share").addEventListener("click", shareCurrent);
   $("#btn-submit").addEventListener("click", submit);
   $("#btn-again").addEventListener("click", ()=>{ startSession(ses.mode); });

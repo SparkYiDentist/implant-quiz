@@ -177,14 +177,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await sleep(250);
   ok("next allowed when unanswered", (await page.evaluate("ses.idx")) === beforeIdx + 1);
 
-  // overview sheet: grid, jump
+  // answer card: full-screen grid, jump
   await page.click("#btn-overview");
-  await sleep(200);
-  ok("overview cells = pool", (await page.locator(".ov-cell").count()) === 600);
-  await page.locator(".ov-cell").nth(9).click();
-  await sleep(200);
-  ok("overview jump", (await page.evaluate("ses.idx")) === 9);
-  ok("overview closed", !(await page.isVisible("#ov-mask")));
+  await sleep(250);
+  ok("card screen visible", await page.isVisible("#screen-card"));
+  ok("card cells = pool", (await page.locator(".card-cell").count()) === 600);
+  ok("card foot stats", (await page.textContent("#card-foot")).includes("正确率"));
+  await page.locator(".card-cell").nth(9).click();
+  await sleep(250);
+  ok("card jump", (await page.evaluate("ses.idx")) === 9);
+  ok("card closed after jump", !(await page.isVisible("#screen-card")));
 
   // share copies question text (desktop falls back to clipboard)
   await page.click("#q-share");
