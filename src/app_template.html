@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="种植刷题">
-<title>口腔种植学 · 300题</title>
+<title>口腔种植学 · 600题</title>
 <style>
 :root{
   --teal:#0f766e; --teal-deep:#115e59; --teal-soft:#ccfbf1; --teal-ghost:#f0fdfa;
@@ -94,14 +94,14 @@ button{font:inherit; color:inherit; background:none; border:none; cursor:pointer
 .quizbody{padding:16px 16px 130px;flex:1}
 .qmeta{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .badge{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:8px;letter-spacing:.02em}
-.badge.a1{background:var(--teal-ghost);color:var(--teal-deep);border:1px solid #d6f3ee}
+.badge.a1,.badge.a2,.badge.a3,.badge.a4,.badge.b1{background:var(--teal-ghost);color:var(--teal-deep);border:1px solid #d6f3ee}
 .badge.x{background:var(--gold-bg);color:var(--gold);border:1px solid #fde68a}
 .badge.multi{background:var(--gold-bg);color:var(--gold);border:1px solid #fde68a}
 .qmeta .fav{margin-left:auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
   font-size:19px;color:#c3ccc9;transition:.15s}
 .qmeta .fav.on{color:#f59e0b}
 .qmeta .fav:active{background:var(--paper)}
-.stem{font-size:16.5px;line-height:1.75;font-weight:500;letter-spacing:.01em;margin:2px 0 18px;text-align:justify}
+.stem{font-size:16.5px;line-height:1.75;font-weight:500;letter-spacing:.01em;margin:2px 0 18px;text-align:justify;white-space:pre-line}
 .stem .qno{color:var(--teal);font-weight:700;margin-right:2px}
 .opts{display:flex;flex-direction:column;gap:10px}
 .opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;
@@ -174,8 +174,8 @@ button{font:inherit; color:inherit; background:none; border:none; cursor:pointer
   <section id="screen-home" style="display:flex;flex-direction:column;flex:1">
     <div class="home">
       <div class="hero">
-        <h1>口腔种植学<br><em>300 题</em> · 刷题</h1>
-        <p>3 套试卷 · A1/A2 型单选 + X 型多选，附答案与解析</p>
+        <h1>口腔种植学<br><em>600 题</em> · 刷题</h1>
+        <p>6 套试卷 · 单选 / 共用题干 / 共用备选答案 / 多选，附答案与解析</p>
       </div>
       <div class="statrow">
         <div class="stat"><b id="st-done">0</b><span>已答</span></div>
@@ -191,10 +191,13 @@ button{font:inherit; color:inherit; background:none; border:none; cursor:pointer
 
       <div class="section-label">练习范围</div>
       <div class="chips" id="scope-chips">
-        <button class="chip on" data-scope="all">全部 300 题</button>
+        <button class="chip on" data-scope="all">全部 600 题</button>
         <button class="chip" data-scope="1">卷一</button>
         <button class="chip" data-scope="2">卷二</button>
         <button class="chip" data-scope="3">卷三</button>
+        <button class="chip" data-scope="4">卷四</button>
+        <button class="chip" data-scope="5">卷五</button>
+        <button class="chip" data-scope="6">卷六</button>
       </div>
 
       <div class="section-label">开始练习</div>

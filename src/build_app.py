@@ -5,10 +5,11 @@ import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "questions_raw.json")
+SRC_DOCX = os.path.join(HERE, "questions_docx.json")
 FIX = os.path.join(HERE, "corrections.json")
 TPL = os.path.join(HERE, "app_template.html")
 DIST = os.path.join(HERE, "dist")
-OUT = os.path.join(DIST, "口腔种植学300题.html")
+OUT = os.path.join(DIST, "口腔种植学600题.html")
 
 
 # recurring OCR confusions in the source screenshots
@@ -44,11 +45,16 @@ def main():
             if q:
                 q.update(patch)
 
+    # OCR-only clean-up; the .docx papers are clean text and contain valid
+    # words such as 肩领 that these rules would corrupt.
     for q in questions:
         q["stem"] = fix_text(q["stem"])
         q["explanation"] = fix_text(q.get("explanation") or "")
         for o in q["options"]:
             o["t"] = fix_text(o["t"])
+
+    if os.path.exists(SRC_DOCX):
+        questions += json.load(open(SRC_DOCX, encoding="utf-8"))
 
     good = []
     seen = set()
@@ -79,6 +85,8 @@ def main():
     html = html.replace("/*__QUESTIONS__*/", "const QUESTIONS = " + data + ";", 1)
     os.makedirs(DIST, exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
+        f.write(html)
+    with open(os.path.join(DIST, "quiz-600.html"), "w", encoding="utf-8") as f:
         f.write(html)
     size = os.path.getsize(OUT) / 1024
     print(f"built {OUT}  questions={len(good)}  {size:.0f} KB")

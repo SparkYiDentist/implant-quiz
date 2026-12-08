@@ -1,7 +1,7 @@
 const { chromium } = require("../tools/node_modules/playwright-core");
 const path = require("path");
 
-const FILE = "file:///" + path.resolve(__dirname, "dist/口腔种植学300题.html").replace(/\\/g, "/");
+const FILE = "file:///" + path.resolve(__dirname, "dist/口腔种植学600题.html").replace(/\\/g, "/");
 const EDGE = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 
 const log = [];
@@ -17,7 +17,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await page.goto(FILE);
   await sleep(300);
 
-  ok("questions=300", (await page.evaluate("QUESTIONS.length")) === 300);
+  ok("questions=600", (await page.evaluate("QUESTIONS.length")) === 600);
   ok("home visible", await page.isVisible("#screen-home"));
   ok("stat done=0", (await page.textContent("#st-done")) === "0");
   await page.screenshot({ path: "pdf_preview/ui_home.png" });
@@ -25,7 +25,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // scope chips
   await page.click('#scope-chips .chip[data-scope="2"]');
   ok("scope exam2 count", (await page.textContent("#n-seq")) === "100 题");
+  await page.click('#scope-chips .chip[data-scope="6"]');
+  ok("scope exam6 count", (await page.textContent("#n-seq")) === "100 题");
   await page.click('#scope-chips .chip[data-scope="all"]');
+  ok("scope all count", (await page.textContent("#n-seq")) === "600 题");
 
   // sequence session
   await page.click('.mode[data-mode="seq"]');
@@ -93,6 +96,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await page.evaluate("ses.idx = ses.pool.findIndex(id=>byId[id].id==='E1-065'); renderQuestion();");
   const stemCase = await page.evaluate("byId['E1-065'].stem");
   ok("case stem has newline", stemCase.includes("\n"));
+
+  // docx papers: shared-option (B1) and shared-case (A3) questions
+  await page.evaluate("ses.idx = ses.pool.findIndex(id=>byId[id].id==='E4-076'); renderQuestion();");
+  await sleep(100);
+  ok("B1 badge", (await page.textContent("#q-type")) === "B1型题");
+  ok("B1 renders shared options", (await page.locator("#q-opts .opt").count()) === 5);
+  await page.evaluate("ses.idx = ses.pool.findIndex(id=>byId[id].id==='E4-036'); renderQuestion();");
+  await sleep(100);
+  ok("A3 badge", (await page.textContent("#q-type")) === "A3型题");
+  ok("A3 stem shows case", (await page.textContent("#q-stem")).includes("患者男，30岁"));
 
   // finish session
   await page.evaluate("ses.idx = ses.pool.length-1; renderQuestion(); goNext();");
