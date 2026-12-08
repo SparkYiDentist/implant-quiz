@@ -101,6 +101,12 @@ button{font:inherit; color:inherit; background:none; border:none; cursor:pointer
   font-size:19px;color:#c3ccc9;transition:.15s}
 .qmeta .fav.on{color:#f59e0b}
 .qmeta .fav:active{background:var(--paper)}
+.qmeta .share{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  font-size:16px;color:var(--ink-2);transition:.15s}
+.qmeta .share:active{background:var(--paper)}
+.topwrap .bar .ov{padding:4px 10px;border-radius:9px;font-size:12.5px;font-weight:600;
+  color:var(--teal-deep);background:var(--teal-ghost);border:1px solid #d6f3ee;flex:none}
+.topwrap .bar .ov:active{transform:scale(.96)}
 .stem{font-size:16.5px;line-height:1.75;font-weight:500;letter-spacing:.01em;margin:2px 0 18px;text-align:justify;white-space:pre-line}
 .stem .qno{color:var(--teal);font-weight:700;margin-right:2px}
 .opts{display:flex;flex-direction:column;gap:10px}
@@ -160,10 +166,76 @@ button{font:inherit; color:inherit; background:none; border:none; cursor:pointer
 .btn-big{padding:14px;border-radius:14px;font-size:15.5px;font-weight:600;border:1.5px solid var(--line);background:var(--card)}
 .btn-big.solid{background:var(--teal);border-color:var(--teal);color:#fff}
 
+/* ---------- overview sheet ---------- */
+.ov-mask{position:fixed;inset:0;z-index:75;background:rgba(28,36,35,.44);backdrop-filter:blur(4px);
+  display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .18s ease}
+.ov-sheet{width:100%;max-width:640px;max-height:74vh;background:var(--card);border-radius:20px 20px 0 0;
+  display:flex;flex-direction:column;animation:rise .22s ease;
+  padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+.ov-head{display:flex;align-items:center;gap:10px;padding:14px 18px 8px}
+.ov-head b{font-size:16px;font-weight:700}
+.ov-head span{font-size:12.5px;color:var(--ink-3)}
+.ov-x{margin-left:auto;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  color:var(--ink-2);font-size:14px}
+.ov-x:active{background:var(--paper)}
+.ov-legend{display:flex;gap:14px;align-items:center;padding:0 18px 10px;font-size:12px;color:var(--ink-3)}
+.ov-legend .c{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ov-legend .c.g{background:var(--green)}
+.ov-legend .c.r{background:var(--red)}
+.ov-legend .c.n{background:#d8dedb}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:9px;
+  padding:2px 18px 16px;overflow:auto}
+.ov-cell{aspect-ratio:1;border-radius:11px;border:1.5px solid var(--line);display:grid;place-items:center;
+  font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;background:var(--card);color:var(--ink-2)}
+.ov-cell:active{transform:scale(.95)}
+.ov-cell.ok{background:#dcfce7;border-color:var(--green-line);color:var(--green)}
+.ov-cell.bad{background:#fee2e2;border-color:var(--red-line);color:var(--red)}
+.ov-cell.cur{outline:2px solid var(--teal);outline-offset:1px}
+
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);
   background:rgba(28,36,35,.92);color:#fff;font-size:13.5px;padding:9px 18px;border-radius:999px;
   opacity:0;pointer-events:none;transition:.25s;z-index:99;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- entry chooser ---------- */
+.entry-mask{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:22px;
+  background:rgba(28,36,35,.44);backdrop-filter:blur(8px);animation:fadeIn .18s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.entry-card{width:100%;max-width:420px;background:var(--card);border-radius:24px;padding:26px 22px 18px;
+  box-shadow:0 32px 80px -32px rgba(17,94,89,.5);position:relative;overflow:hidden;animation:rise .24s ease}
+.entry-card::before{content:"";position:absolute;inset:-46% -18% auto;height:72%;pointer-events:none;
+  background:radial-gradient(circle at 32% 42%, #ccfbf1, transparent 70%);opacity:.75}
+.entry-kicker{position:relative;font-size:11px;letter-spacing:.18em;color:var(--teal);font-weight:700}
+.entry-card h2{position:relative;margin-top:8px;font-size:24px;line-height:1.35;font-weight:700;color:var(--ink)}
+.entry-sub{position:relative;margin-top:10px;font-size:13px;color:var(--ink-2);line-height:1.7}
+.entry-opts{position:relative;margin-top:20px;display:flex;flex-direction:column;gap:10px}
+.entry-opt{display:flex;align-items:center;gap:14px;width:100%;padding:15px 16px;border-radius:16px;
+  border:1.5px solid var(--line);background:var(--card);text-align:left;transition:.15s}
+.entry-opt:active{transform:scale(.985)}
+.entry-opt--mini{background:linear-gradient(135deg,#115e59,#0f766e);border-color:transparent;color:#fff;
+  box-shadow:0 16px 34px -16px rgba(15,118,110,.65)}
+.entry-opt__ic{width:42px;height:42px;border-radius:12px;flex:none;display:grid;place-items:center;
+  font-size:16px;font-weight:700;background:rgba(255,255,255,.16);letter-spacing:.02em}
+.entry-opt--web .entry-opt__ic{background:var(--teal-ghost);color:var(--teal-deep)}
+.entry-opt__tx{flex:1;min-width:0}
+.entry-opt__tx b{display:block;font-size:15.5px;font-weight:600}
+.entry-opt__tx span{display:block;margin-top:1px;font-size:12.5px;color:var(--ink-3)}
+.entry-opt--mini .entry-opt__tx span{color:rgba(255,255,255,.72)}
+.entry-opt__go{font-size:16px;opacity:.7}
+.entry-later{width:100%;margin-top:4px;padding:10px;font-size:13px;color:var(--ink-3)}
+.entry-x{position:absolute;top:12px;right:12px;z-index:3;width:34px;height:34px;border-radius:10px;
+  display:grid;place-items:center;font-size:15px;color:var(--ink-3);background:var(--paper)}
+.mini-block{position:relative;margin-top:18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.mini-badge{padding:4px 12px;border-radius:999px;background:var(--teal-ghost);border:1px solid #d6f3ee;
+  color:var(--teal-deep);font-size:11.5px;font-weight:700;letter-spacing:.08em}
+.mini-block h3{font-size:18px;font-weight:700}
+.mini-block p{font-size:12.8px;color:var(--ink-2);line-height:1.7}
+.mini-qr{width:190px;height:190px;border-radius:14px;border:1px solid var(--line);background:#fff;object-fit:contain}
+.mini-actions{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.mini-note{font-size:11.5px;color:var(--ink-3);line-height:1.6}
+.miniapp-link{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:12px;
+  border:1.5px dashed #cfe0dc;border-radius:14px;background:var(--card);font-size:13.5px;color:var(--teal-deep);font-weight:600}
+.miniapp-link:active{transform:scale(.99)}
 </style>
 </head>
 <body>
@@ -228,6 +300,7 @@ button{font:inherit; color:inherit; background:none; border:none; cursor:pointer
           <span class="n" id="n-study"></span><span class="arrow">›</span>
         </button>
       </div>
+      <button class="miniapp-link" id="open-miniapp">微信小程序版 · WordMatch <span>›</span></button>
       <div class="footnote">进度自动保存在本机浏览器 · 无需联网</div>
     </div>
   </section>
@@ -238,6 +311,7 @@ button{font:inherit; color:inherit; background:none; border:none; cursor:pointer
       <div class="bar">
         <button class="back" id="btn-quiz-back" aria-label="返回">‹</button>
         <span class="title" id="quiz-title">顺序练习</span>
+        <button class="ov" id="btn-overview">题号</button>
         <span class="counter" id="quiz-counter"></span>
       </div>
       <div class="pbar"><i id="quiz-progress"></i></div>
@@ -247,6 +321,7 @@ button{font:inherit; color:inherit; background:none; border:none; cursor:pointer
         <span class="badge a1" id="q-type">A1型题</span>
         <span class="badge multi hidden" id="q-multi">多选题</span>
         <button class="fav" id="q-fav" aria-label="收藏">☆</button>
+        <button class="share" id="q-share" aria-label="分享本题">↗</button>
       </div>
       <div class="stem" id="q-stem"></div>
       <div class="opts" id="q-opts"></div>
@@ -290,12 +365,62 @@ button{font:inherit; color:inherit; background:none; border:none; cursor:pointer
     </div>
   </section>
 
+  <div class="entry-mask hidden" id="entry-mask" role="dialog" aria-modal="true" aria-labelledby="entry-title">
+    <div class="entry-card" id="entry-card">
+      <button class="entry-x" id="entry-close" aria-label="关闭">✕</button>
+      <div class="entry-kicker">WHERE TO STUDY</div>
+      <h2 id="entry-title">今天这 600 题，<br>在哪儿继续？</h2>
+      <p class="entry-sub">网页版适合电脑和大屏；微信小程序 WordMatch 适合手机随时刷。两边进度各自保存在本机，互不影响。</p>
+      <div class="entry-opts">
+        <button class="entry-opt entry-opt--mini" id="entry-mini">
+          <span class="entry-opt__ic">微</span>
+          <span class="entry-opt__tx"><b>去微信小程序继续</b><span>WordMatch · 口腔种植题库</span></span>
+          <span class="entry-opt__go">›</span>
+        </button>
+        <button class="entry-opt entry-opt--web" id="entry-web">
+          <span class="entry-opt__ic">网</span>
+          <span class="entry-opt__tx"><b>留在网页刷题</b><span>不用跳转，直接开始</span></span>
+          <span class="entry-opt__go">›</span>
+        </button>
+      </div>
+      <button class="entry-later" id="entry-later">稍后决定，先进网页版</button>
+    </div>
+
+    <div class="entry-card hidden" id="mini-card">
+      <button class="entry-x" id="mini-x" aria-label="关闭">✕</button>
+      <div class="entry-kicker">WEAPP · WORDMATCH</div>
+      <h2>口腔种植题库</h2>
+      <div class="mini-block">
+        <span class="mini-badge">WordMatch</span>
+        <p id="mini-tip">手机上打开微信，搜索小程序「WordMatch」，首页进入「口腔种植题库」，600 题和解析与网页版一致。</p>
+        <img class="mini-qr hidden" id="mini-qr" alt="WordMatch 小程序码">
+        <div class="mini-actions">
+          <button class="btn-submit hidden" id="mini-open">直接打开小程序</button>
+          <button class="btn-big" id="mini-copy">复制小程序名称</button>
+        </div>
+        <p class="mini-note">微信内可直接在小程序首页「学习足迹」下方进入题库；已答进度保存在小程序本机。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="ov-mask hidden" id="ov-mask" role="dialog" aria-modal="true" aria-label="题目预览">
+    <div class="ov-sheet">
+      <div class="ov-head">
+        <b>题目预览</b><span id="ov-stat"></span>
+        <button class="ov-x" id="ov-close" aria-label="关闭">✕</button>
+      </div>
+      <div class="ov-legend"><span><i class="c g"></i>正确</span><span><i class="c r"></i>错误</span><span><i class="c n"></i>未做</span></div>
+      <div class="ov-grid" id="ov-grid"></div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 </div>
 
 <script>
 "use strict";
 /*__QUESTIONS__*/
+/*__MINIAPP__*/
 
 /* ---------------- storage ---------------- */
 const LS_KEY = "implantQuiz.v2";
@@ -350,6 +475,50 @@ function show(screen){
     else { el.classList.add("hidden"); el.style.display="none"; }
   });
   window.scrollTo(0,0);
+}
+
+/* ---------------- miniapp entry ---------------- */
+const LS_ENTRY = "implantQuiz.entry";
+function entryChoice(){
+  try{
+    const d = JSON.parse(localStorage.getItem(LS_ENTRY)||"null");
+    return d && d.mode ? d : null;
+  }catch(e){ return null; }
+}
+function setEntryChoice(mode){
+  try{ localStorage.setItem(LS_ENTRY, JSON.stringify({mode, ts:Date.now()})); }catch(e){}
+}
+function openEntry(showMini){
+  $("#entry-card").classList.toggle("hidden", !!showMini);
+  $("#mini-card").classList.toggle("hidden", !showMini);
+  $("#entry-mask").classList.remove("hidden");
+}
+function closeEntry(){ $("#entry-mask").classList.add("hidden"); }
+function renderMini(){
+  if(MINIAPP.qr){
+    $("#mini-qr").src = MINIAPP.qr;
+    $("#mini-qr").classList.remove("hidden");
+  }
+  if(MINIAPP.url) $("#mini-open").classList.remove("hidden");
+}
+function openMini(){
+  if(!MINIAPP.url){ toast("先复制名称，去微信搜索 WordMatch"); return; }
+  if(/^weixin:\/\//i.test(MINIAPP.url)) location.href = MINIAPP.url;
+  else window.open(MINIAPP.url, "_blank");
+}
+function copyMiniName(){
+  const name = "WordMatch";
+  const done = ()=>toast("已复制，去微信搜索 WordMatch");
+  const fallback = ()=>{
+    const ta = document.createElement("textarea");
+    ta.value = name; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ toast("请手动搜索 WordMatch"); }
+    ta.remove();
+  };
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(name).then(done).catch(fallback);
+  } else fallback();
 }
 
 /* ---------------- home ---------------- */
@@ -529,7 +698,63 @@ function goPrev(){
   ses.idx--; store.session&&(store.session.idx=ses.idx); save();
   renderQuestion();
 }
+
+function openOverview(){
+  const g = $("#ov-grid"); g.innerHTML = "";
+  let ok=0, bad=0;
+  ses.pool.forEach((id,i)=>{
+    const r = store.records[id];
+    const b = document.createElement("button");
+    b.className = "ov-cell" + (r ? (r.ok?" ok":" bad") : "") + (i===ses.idx ? " cur" : "");
+    b.textContent = i+1;
+    if(r){ r.ok ? ok++ : bad++; }
+    b.addEventListener("click", ()=>{
+      ses.idx = i;
+      store.session&&(store.session.idx=i); save();
+      closeOverview(); renderQuestion();
+    });
+    g.appendChild(b);
+  });
+  $("#ov-stat").textContent = "已答 " + (ok+bad) + " / " + ses.pool.length + (bad ? (" · 错 " + bad) : "");
+  $("#ov-mask").classList.remove("hidden");
+}
+function closeOverview(){ $("#ov-mask").classList.add("hidden"); }
+
+function shareCurrent(){
+  const q = byId[ses.pool[ses.idx]];
+  const appName = (document.title || "口腔种植学").replace(/\s+/g, "");
+  const lines = ["【"+appName+"】"+(q.type||"A1")+"型题 · 本组第"+(ses.idx+1)+"题", "", q.stem, ""];
+  q.options.forEach(o=>lines.push(o.k+". "+o.t));
+  lines.push("", "答案：" + q.answer.split("").join(" "));
+  if(q.explanation) lines.push("解析：" + q.explanation);
+  if(/^https?:/.test(location.protocol)) lines.push("", "在线刷题：" + location.href.split("#")[0]);
+  const text = lines.join("\n");
+  const copy = ()=>{
+    const fallback = ()=>{
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); toast("已复制题目，可粘贴分享"); }
+      catch(e){ toast("复制失败，请手动选择文本"); }
+      ta.remove();
+    };
+    if(navigator.clipboard && window.isSecureContext)
+      navigator.clipboard.writeText(text).then(()=>toast("已复制题目，可粘贴分享")).catch(fallback);
+    else fallback();
+  };
+  const coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+  if(navigator.share && coarse){
+    navigator.share({title:appName, text}).catch(err=>{
+      if(!err || err.name!=="AbortError") copy();
+    });
+  } else copy();
+}
 function goNext(){
+  const q = byId[ses.pool[ses.idx]];
+  if(ses.mode!=="study" && !submitted){
+    toast(isMulti(q) && picked.length ? "请先提交答案" : "请先选择答案，再进入下一题");
+    return;
+  }
   if(ses.idx>=ses.pool.length-1){
     if(ses.mode==="study"){ toast("已过完本组题目"); show("home"); renderHome(); return; }
     finishSession(); return;
@@ -575,6 +800,10 @@ function bind(){
   $("#btn-result-back").addEventListener("click", ()=>{ show("home"); renderHome(); });
   $("#btn-prev").addEventListener("click", goPrev);
   $("#btn-next").addEventListener("click", goNext);
+  $("#btn-overview").addEventListener("click", openOverview);
+  $("#ov-close").addEventListener("click", closeOverview);
+  $("#ov-mask").addEventListener("click", e=>{ if(e.target===$("#ov-mask")) closeOverview(); });
+  $("#q-share").addEventListener("click", shareCurrent);
   $("#btn-submit").addEventListener("click", submit);
   $("#btn-again").addEventListener("click", ()=>{ startSession(ses.mode); });
   $("#btn-home").addEventListener("click", ()=>{ show("home"); renderHome(); });
@@ -594,6 +823,15 @@ function bind(){
     $("#q-fav").classList.toggle("on", store.favs.includes(q.id));
     toast(store.favs.includes(q.id) ? "已收藏" : "已取消收藏");
   });
+  $("#entry-mini").addEventListener("click", ()=>{ setEntryChoice("mini"); openEntry(true); });
+  $("#entry-web").addEventListener("click", ()=>{ setEntryChoice("web"); closeEntry(); });
+  $("#entry-later").addEventListener("click", ()=>{ setEntryChoice("web"); closeEntry(); });
+  $("#entry-close").addEventListener("click", closeEntry);
+  $("#mini-x").addEventListener("click", closeEntry);
+  $("#open-miniapp").addEventListener("click", ()=>{ setEntryChoice("mini"); openEntry(true); });
+  $("#mini-open").addEventListener("click", openMini);
+  $("#mini-copy").addEventListener("click", copyMiniName);
+  $("#entry-mask").addEventListener("click", (e)=>{ if(e.target===$("#entry-mask")) closeEntry(); });
   document.addEventListener("keydown", (e)=>{
     if($("#screen-quiz").classList.contains("hidden")) return;
     const k = e.key.toUpperCase();
@@ -609,7 +847,9 @@ try{
   load();
   bind();
   renderHome();
+  renderMini();
   show("home");
+  if(!entryChoice()) openEntry(false);
 }catch(e){
   document.body.insertAdjacentHTML("beforeend",
     '<pre style="position:fixed;left:0;right:0;bottom:0;margin:0;padding:12px;background:#fef2f2;color:#b91c1c;font-size:12px;z-index:999">启动失败: '+String(e && e.message || e)+'</pre>');

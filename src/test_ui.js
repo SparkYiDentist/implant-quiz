@@ -16,6 +16,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   page.on("pageerror", (e) => log.push("PAGEERROR " + e.message));
   await page.goto(FILE);
   await sleep(300);
+  if (await page.isVisible("#entry-mask")) await page.click("#entry-later");
 
   ok("questions=600", (await page.evaluate("QUESTIONS.length")) === 600);
   ok("home visible", await page.isVisible("#screen-home"));
@@ -107,8 +108,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   ok("A3 badge", (await page.textContent("#q-type")) === "A3型题");
   ok("A3 stem shows case", (await page.textContent("#q-stem")).includes("患者男，30岁"));
 
-  // finish session
-  await page.evaluate("ses.idx = ses.pool.length-1; renderQuestion(); goNext();");
+  // finish session (must answer last question first; next is blocked otherwise)
+  await page.evaluate("ses.idx = ses.pool.length-1; renderQuestion();");
+  await sleep(100);
+  const lastQ = await page.evaluate("byId[ses.pool[ses.idx]]");
+  await page.click(`#q-opts .opt[data-k="${lastQ.answer[0]}"]`);
+  await sleep(150);
+  if (await page.locator("#btn-submit").isVisible()) { await page.click("#btn-submit"); await sleep(150); }
+  await page.click("#btn-next");
   await sleep(200);
   ok("result visible", await page.isVisible("#screen-result"));
   ok("ring pct text", /\d+/.test(await page.textContent("#res-pct")));
@@ -156,6 +163,34 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await sleep(150);
   ok("fav session opens", await page.isVisible("#screen-quiz"));
   ok("fav session count", await page.evaluate("ses.pool.length") >= 1);
+  await page.click("#btn-quiz-back");
+  await sleep(100);
+
+  // next blocked until answered
+  await page.click('#scope-chips .chip[data-scope="all"]');
+  await page.click('.mode[data-mode="seq"]');
+  await sleep(200);
+  await page.evaluate("ses.idx = ses.pool.findIndex(id=>!store.records[id]); renderQuestion();");
+  await sleep(100);
+  const beforeIdx = await page.evaluate("ses.idx");
+  await page.click("#btn-next");
+  await sleep(250);
+  ok("next blocked when unanswered", (await page.evaluate("ses.idx")) === beforeIdx);
+  ok("block toast shown", await page.evaluate("document.getElementById('toast').classList.contains('show')"));
+
+  // overview sheet: grid, jump
+  await page.click("#btn-overview");
+  await sleep(200);
+  ok("overview cells = pool", (await page.locator(".ov-cell").count()) === 600);
+  await page.locator(".ov-cell").nth(9).click();
+  await sleep(200);
+  ok("overview jump", (await page.evaluate("ses.idx")) === 9);
+  ok("overview closed", !(await page.isVisible("#ov-mask")));
+
+  // share copies question text (desktop falls back to clipboard)
+  await page.click("#q-share");
+  await sleep(350);
+  ok("share toast", (await page.textContent("#toast")).includes("复制"));
 
   await browser.close();
   console.log(log.join("\n"));
