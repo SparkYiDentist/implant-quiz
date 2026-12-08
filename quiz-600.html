@@ -299,7 +299,7 @@ button{font:inherit; color:inherit; background:none; border:none; cursor:pointer
           <span class="n" id="n-study"></span><span class="arrow">›</span>
         </button>
       </div>
-      <button class="miniapp-link" id="open-miniapp">微信小程序版 · P英语 <span>›</span></button>
+      <button class="miniapp-link" id="open-miniapp">微信小程序版 · <span id="pill-name">Pan英语</span> <span>›</span></button>
       <div class="footnote">进度自动保存在本机浏览器 · 无需联网</div>
     </div>
   </section>
@@ -369,11 +369,11 @@ button{font:inherit; color:inherit; background:none; border:none; cursor:pointer
       <button class="entry-x" id="entry-close" aria-label="关闭">✕</button>
       <div class="entry-kicker">WHERE TO STUDY</div>
       <h2 id="entry-title">今天这 600 题，<br>在哪儿继续？</h2>
-      <p class="entry-sub">网页版适合电脑和大屏；微信小程序 WordMatch 适合手机随时刷。两边进度各自保存在本机，互不影响。</p>
+      <p class="entry-sub">网页版适合电脑和大屏；微信小程序 Pan英语 适合手机随时刷。两边进度各自保存在本机，互不影响。</p>
       <div class="entry-opts">
         <button class="entry-opt entry-opt--mini" id="entry-mini">
           <span class="entry-opt__ic">微</span>
-          <span class="entry-opt__tx"><b>去微信小程序继续</b><span>P英语 · 口腔种植题库</span></span>
+          <span class="entry-opt__tx"><b>去微信小程序继续</b><span id="entry-mini-sub">Pan英语 · 口腔种植题库</span></span>
           <span class="entry-opt__go">›</span>
         </button>
         <button class="entry-opt entry-opt--web" id="entry-web">
@@ -387,14 +387,14 @@ button{font:inherit; color:inherit; background:none; border:none; cursor:pointer
 
     <div class="entry-card hidden" id="mini-card">
       <button class="entry-x" id="mini-x" aria-label="关闭">✕</button>
-      <div class="entry-kicker">WEAPP · P英语</div>
+      <div class="entry-kicker" id="mini-kicker">WEAPP · Pan英语</div>
       <h2>口腔种植题库</h2>
       <div class="mini-block">
-        <span class="mini-badge">P英语</span>
-        <p id="mini-tip">手机上打开微信，搜索小程序「P英语」，首页进入「口腔种植题库」，600 题和解析与网页版一致。</p>
+        <span class="mini-badge" id="mini-badge">Pan英语</span>
+        <p id="mini-tip">手机上打开微信，搜索小程序「Pan英语」，首页进入「口腔种植题库」，600 题和解析与网页版一致。</p>
         <code class="mini-token hidden" id="mini-token"></code>
-        <img class="mini-qr hidden" id="mini-qr" alt="P英语 小程序码">
-        <p class="mini-qr-hint hidden" id="mini-qr-hint">长按识别 · 进入 P英语</p>
+        <img class="mini-qr hidden" id="mini-qr" alt="Pan英语 小程序码">
+        <p class="mini-qr-hint hidden" id="mini-qr-hint">长按识别 · 进入 Pan英语</p>
         <div class="mini-actions">
           <button class="btn-submit hidden" id="mini-open">直接打开小程序</button>
           <button class="btn-big" id="mini-copy">复制小程序名称</button>
@@ -500,18 +500,22 @@ function openEntry(showMini){
 function closeEntry(){ $("#entry-mask").classList.add("hidden"); }
 function renderMini(){
   const qr = MINIAPP.qr, tk = MINIAPP.token;
-  const name = MINIAPP.name || "P英语";
+  const name = MINIAPP.name || "Pan英语";
+  $("#pill-name").textContent = name;
+  $("#mini-kicker").textContent = "WEAPP · " + name;
+  $("#mini-badge").textContent = name;
+  $("#entry-mini-sub").textContent = name + " · 口腔种植题库";
   if(qr){
     $("#mini-qr").src = qr;
+    $("#mini-qr").alt = name + " 小程序码";
     $("#mini-qr").classList.remove("hidden");
     $("#mini-qr-hint").classList.remove("hidden");
   }
   if(IN_WX && qr){
-    $("#mini-tip").textContent = "在微信里长按下方小程序码，识别后直接进入「口腔种植题库」，600 题与解析都和网页版一致。";
+    $("#mini-tip").textContent = "在微信里长按下方小程序码，识别后进入 " + name + "，点「口腔种植题库」即可继续，600 题与解析都和网页版一致。";
     $("#mini-note").textContent = "长按图片，选「识别图中二维码」即可进入；识别不到时，回微信首页搜索「" + name + "」。";
-    $("#mini-qr-hint").textContent = "长按识别 · 进入「口腔种植题库」";
-    const sub = $("#entry-mini .entry-opt__tx span");
-    if(sub) sub.textContent = name + " · 微信内长按识别小程序码直接进入";
+    $("#mini-qr-hint").textContent = "长按识别 · 进入 Pan英语";
+    $("#entry-mini-sub").textContent = name + " · 微信内长按识别小程序码直接进入";
   } else if(qr){
     $("#mini-tip").textContent = "在微信里打开本页后长按小程序码识别，或用微信「扫一扫」进入「口腔种植题库」。";
     if(!tk && !MINIAPP.url) $("#mini-note").textContent = "长按图片识别即可进入 " + name + "。";
@@ -541,7 +545,7 @@ function openMini(){
     copyText(MINIAPP.token, "链接已复制，粘贴到微信聊天里点开", "复制失败，请长按上方链接手动复制");
     return;
   }
-  toast("先复制名称，去微信搜索 P英语");
+  toast("先复制名称，去微信搜索 " + (MINIAPP.name || "Pan英语"));
 }
 function copyText(text, okMsg, failMsg){
   const done = ()=>toast(okMsg);
@@ -557,7 +561,7 @@ function copyText(text, okMsg, failMsg){
   } else fallback();
 }
 function copyMiniName(){
-  const name = MINIAPP.name || "P英语";
+  const name = MINIAPP.name || "Pan英语";
   copyText(name, "已复制，去微信搜索 " + name, "复制失败，请手动搜索 " + name);
 }
 
